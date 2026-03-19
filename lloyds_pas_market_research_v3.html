@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lloyd's PAS Market Research</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f4f0;
+    --color-background-info: #e6f1fb;
+    --color-background-success: #eaf3de;
+    --color-background-warning: #faeeda;
+    --color-background-danger: #fcebeb;
+    --color-text-primary: #2c2c2a;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-text-info: #185fa5;
+    --color-text-success: #3b6d11;
+    --color-text-warning: #854f0b;
+    --color-text-danger: #a32d2d;
+    --color-border-tertiary: rgba(44,44,42,0.15);
+    --color-border-secondary: rgba(44,44,42,0.3);
+    --color-border-info: #b5d4f4;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+    --font-sans: system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1a1a18;
+      --color-background-secondary: #242422;
+      --color-background-info: #042c53;
+      --color-background-success: #173404;
+      --color-background-warning: #412402;
+      --color-background-danger: #501313;
+      --color-text-primary: #e8e6dc;
+      --color-text-secondary: #b4b2a9;
+      --color-text-tertiary: #888780;
+      --color-text-info: #85b7eb;
+      --color-text-success: #97c459;
+      --color-text-warning: #ef9f27;
+      --color-text-danger: #f09595;
+      --color-border-tertiary: rgba(232,230,220,0.15);
+      --color-border-secondary: rgba(232,230,220,0.3);
+      --color-border-info: #0c447c;
+    }
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    padding: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+  h1 { font-size: 18px; font-weight: 500; margin-bottom: 4px; color: var(--color-text-primary); }
+  .subtitle { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 20px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { padding: 8px 14px; font-size: 13px; color: var(--color-text-secondary); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; font-family: var(--font-sans); }
+  .tab.active { color: var(--color-text-primary); font-weight: 500; border-bottom-color: var(--color-text-primary); }
+  .tab:hover:not(.active) { color: var(--color-text-primary); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .vendor-grid { display: grid; gap: 12px; }
+  .vendor-card { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px; }
+  .vendor-card.featured { border: 1.5px solid var(--color-border-info); }
+  .vendor-name { font-size: 14px; font-weight: 500; margin-bottom: 2px; color: var(--color-text-primary); }
+  .vendor-sub { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 10px; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 20px; margin-bottom: 8px; font-weight: 500; }
+  .badge-blue { background: var(--color-background-info); color: var(--color-text-info); }
+  .badge-green { background: var(--color-background-success); color: var(--color-text-success); }
+  .badge-amber { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .badge-red { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .pros-cons { font-size: 12px; line-height: 1.6; }
+  .pros-cons p { color: var(--color-text-secondary); margin-bottom: 4px; padding-left: 14px; position: relative; }
+  .pros-cons p::before { position: absolute; left: 0; }
+  .pro::before { content: '+'; color: var(--color-text-success); font-weight: 500; }
+  .con::before { content: '−'; color: var(--color-text-danger); font-weight: 500; }
+  .section-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-tertiary); margin: 10px 0 4px; }
+  .clients { font-size: 11px; color: var(--color-text-secondary); font-style: italic; }
+  .tier-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: start; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .tier-row:last-child { border-bottom: none; }
+  .tier-name { font-size: 13px; font-weight: 500; }
+  .tier-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; }
+  .build-section { margin-bottom: 20px; }
+  .build-section h3 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; }
+  .stack-row { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12px; }
+  .stack-row:last-child { border-bottom: none; }
+  .stack-label { font-weight: 500; color: var(--color-text-primary); min-width: 100px; }
+  .stack-val { color: var(--color-text-secondary); flex: 1; }
+  .stack-badge { margin-left: auto; }
+  .score-bar { height: 5px; border-radius: 3px; background: var(--color-border-tertiary); margin-top: 6px; }
+  .score-fill { height: 5px; border-radius: 3px; }
+  .matrix-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .matrix-cell { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px; font-size: 12px; }
+  .matrix-cell-head { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .matrix-cell-val { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .intro-box { background: var(--color-background-info); border: 0.5px solid var(--color-border-info); border-radius: var(--border-radius-md); padding: 12px 14px; font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; margin-bottom: 16px; }
+  .note-box { font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; padding: 10px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<h1>Lloyd's market — policy administration system landscape</h1>
+<p class="subtitle">Vendor research for a specialty insurance carrier operating in the Lloyd's market &mdash; March 2026</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('market', this)">Market overview</button>
+  <button class="tab" onclick="show('verisk', this)">Verisk Sequel ★</button>
+  <button class="tab" onclick="show('lloyds', this)">Other Lloyd's-native</button>
+  <button class="tab" onclick="show('enterprise', this)">Enterprise PAS</button>
+  <button class="tab" onclick="show('modern', this)">Modern / MGA</button>
+  <button class="tab" onclick="show('build', this)">Build your own</button>
+</div>
+
+<!-- MARKET OVERVIEW -->
+<div id="market" class="panel active">
+  <div class="intro-box">The Lloyd's market PAS landscape splits into three broad tiers: legacy London-market specialists (Verisk Sequel, DXC, NIIT), modern cloud-native platforms designed or adapted for specialty/Lloyd's (Buckhill C2MS, Guidewire LM), and general-purpose PAS vendors with London market add-ons (Insurity, Majesco). ECF, ACORD messaging, CDR, and bureau accounting remain the key technical buying criteria.</div>
+  <div class="tier-row">
+    <div class="tier-name" style="color: var(--color-text-info);">Tier 1<br><span style="font-size:11px; font-weight:400; color: var(--color-text-tertiary);">Lloyd's-native</span></div>
+    <div class="tier-desc"><strong style="color: var(--color-text-primary);">Verisk Sequel (Eclipse/Underwriting/Rulebook/Impact), DXC Assure C&amp;S, Buckhill C2MS, NIIT</strong><br>Purpose-built for the Lloyd's/London market. Understand ECF, ACORD messaging, bureau accounting, and CDR natively. Highest compliance confidence, strongest market familiarity. Verisk Sequel is arguably the most deeply embedded, with around 40% of the London Market using Rulebook alone.</div>
+  </div>
+  <div class="tier-row">
+    <div class="tier-name" style="color: var(--color-text-success);">Tier 2<br><span style="font-size:11px; font-weight:400; color: var(--color-text-tertiary);">Enterprise adapted</span></div>
+    <div class="tier-desc"><strong style="color: var(--color-text-primary);">Guidewire PolicyCenter, Duck Creek, Insurity</strong><br>Dominant in P&amp;C globally with Lloyd's-specific connectors and partner ecosystems. Large implementation effort; strong long-term scalability. Best where you have a mixed Lloyd's and company market book.</div>
+  </div>
+  <div class="tier-row">
+    <div class="tier-name" style="color: var(--color-text-warning);">Tier 3<br><span style="font-size:11px; font-weight:400; color: var(--color-text-tertiary);">Modern / MGA</span></div>
+    <div class="tier-desc"><strong style="color: var(--color-text-primary);">Socotra, BriteCore, Majesco, EIS</strong><br>Cloud-native, API-first platforms targeting InsurTechs and MGAs. Faster time-to-value and lower cost. Lloyd's integration requires more bespoke work; best for carriers with a lighter London market footprint or delegated authority focus.</div>
+  </div>
+  <div class="tier-row">
+    <div class="tier-name" style="color: var(--color-text-danger);">Build<br><span style="font-size:11px; font-weight:400; color: var(--color-text-tertiary);">Custom</span></div>
+    <div class="tier-desc"><strong style="color: var(--color-text-primary);">Internal thin PAS</strong><br>Viable for carriers with tight scope, strong technical capability, or a desire to avoid vendor lock-in. Key risk: underestimating Lloyd's-specific regulatory and messaging complexity, particularly ECF and bureau settlement.</div>
+  </div>
+  <div class="section-label" style="margin-top: 16px;">Lloyd's market integration context</div>
+  <div style="font-size: 12px; color: var(--color-text-secondary); line-height: 1.7;">Any PAS deployed in the Lloyd's market must handle ECF, ACORD messaging standards, Core Data Records (CDR), and bureau accounting via Lloyd's central settlement. This can be achieved natively within the PAS or via a compliant middleware gateway such as Velonetic or DXC Market Link.</div>
+</div>
+
+<!-- VERISK SEQUEL -->
+<div id="verisk" class="panel">
+  <div class="intro-box">Verisk acquired Sequel in 2017 and Rulebook in 2018, creating the most comprehensive suite of Lloyd's/London market software from a single vendor. The product family spans underwriting, broking, claims, reinsurance, exposure management, pricing, and a brand new next-generation platform launched in 2025. Around 40% of the London Market uses Rulebook. Clients include Markel, Tokio Marine Kiln, Brit, Hiscox, Mosaic, and IQUW.</div>
+
+  <div class="vendor-grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="vendor-card featured">
+      <div class="badge badge-blue">Core PAS — carriers</div>
+      <div class="vendor-name">Sequel Underwriting (Eclipse)</div>
+      <div class="vendor-sub">The original London market underwriting system; deep ECF and bureau integration</div>
+      <div class="section-label">Known users</div>
+      <div class="clients">Markel, Tokio Marine Kiln, Brit, and numerous Lloyd's syndicates and company market carriers</div>
+      <div class="section-label">Strengths</div>
+      <div class="pros-cons">
+        <p class="pro">Deep Lloyd's heritage — full lifecycle from underwriting and accounting to claims and reinsurance</p>
+        <p class="pro">Native ECF, ACORD, and bureau settlement integration</p>
+        <p class="pro">Handles complex subscription business, line slips, and facultative</p>
+        <p class="pro">Backed by Verisk's global data assets — cat models, ISO loss costs, property data</p>
+        <p class="pro">Strong bureau accounting and credit control functionality</p>
+      </div>
+      <div class="section-label">Weaknesses</div>
+      <div class="pros-cons">
+        <p class="con">Eclipse is the legacy product line — being superseded by the new Insurance Platform</p>
+        <p class="con">Older UI; implementation can be lengthy for complex configurations</p>
+        <p class="con">Migration path from Eclipse to new platform is still maturing</p>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:90%; background: #185FA5;"></div></div>
+      <div style="font-size:10px; color: var(--color-text-tertiary); margin-top:3px;">Lloyd's fit: 90%</div>
+    </div>
+
+    <div class="vendor-card featured">
+      <div class="badge badge-green">Next-gen platform — 2025</div>
+      <div class="vendor-name">Verisk Insurance Platform</div>
+      <div class="vendor-sub">Modern cloud-native PAS built specifically for the London specialty market — IQUW first live</div>
+      <div class="section-label">Known users</div>
+      <div class="clients">IQUW (first implementation, announced 2025); purpose-built for London Market insurers and reinsurers</div>
+      <div class="section-label">Strengths</div>
+      <div class="pros-cons">
+        <p class="pro">Modern API-first architecture; continuous delivery model — quarterly improvements not big-bang upgrades</p>
+        <p class="pro">Modular — adopt domain by domain rather than big-bang replacement</p>
+        <p class="pro">AI-supported submission intake and pre-bind workflow</p>
+        <p class="pro">Structured data at source; designed for regulatory reporting readiness</p>
+        <p class="pro">Verisk global data assets embedded (cat, property, exposure)</p>
+      </div>
+      <div class="section-label">Weaknesses</div>
+      <div class="pros-cons">
+        <p class="con">Very new — limited reference clients beyond IQUW at this stage</p>
+        <p class="con">Maturity of London market-specific features still developing</p>
+        <p class="con">Vendor roadmap dependency — you are adopting a platform in early innings</p>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:82%; background: #0F6E56;"></div></div>
+      <div style="font-size:10px; color: var(--color-text-tertiary); margin-top:3px;">Lloyd's fit: 82% (rising)</div>
+    </div>
+  </div>
+
+  <div style="margin-top: 12px;">
+    <div class="section-label">Rest of the Verisk Sequel product family</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px;">
+      <div class="vendor-card">
+        <div class="badge badge-amber">Pricing &amp; distribution</div>
+        <div class="vendor-name" style="font-size:13px;">Sequel Rulebook</div>
+        <div style="font-size:11px; color: var(--color-text-secondary); margin-top:4px; line-height:1.5;">Dynamic pricing and underwriting rules engine used by ~40% of the London Market. Handles quote, bind, and external distribution for specialty lines.</div>
+      </div>
+      <div class="vendor-card">
+        <div class="badge badge-blue">Exposure management</div>
+        <div class="vendor-name" style="font-size:13px;">Sequel Impact</div>
+        <div style="font-size:11px; color: var(--color-text-secondary); margin-top:4px; line-height:1.5;">Enterprise exposure management — aggregates inward risk across the portfolio in real time. Used by Mosaic Insurance for political risk, political violence, and cyber lines.</div>
+      </div>
+      <div class="vendor-card">
+        <div class="badge badge-green">Reinsurance</div>
+        <div class="vendor-name" style="font-size:13px;">Sequel Re</div>
+        <div style="font-size:11px; color: var(--color-text-secondary); margin-top:4px; line-height:1.5;">Cloud-native outward reinsurance management for Lloyd's syndicates and London market insurers. Full lifecycle from enquiry to automated premium and recovery calculations.</div>
+      </div>
+      <div class="vendor-card">
+        <div class="badge badge-amber">Claims</div>
+        <div class="vendor-name" style="font-size:13px;">Sequel Claims</div>
+        <div style="font-size:11px; color: var(--color-text-secondary); margin-top:4px; line-height:1.5;">Claims workflow and management for Lloyd's and London market. Hiscox is a known user. Integrates with Sequel Underwriting for end-to-end lifecycle management.</div>
+      </div>
+      <div class="vendor-card">
+        <div class="badge badge-blue">Broking</div>
+        <div class="vendor-name" style="font-size:13px;">Sequel Broking (Eclipse)</div>
+        <div style="font-size:11px; color: var(--color-text-secondary); margin-top:4px; line-height:1.5;">Full broker management system covering Lloyd's, companies, and international markets. Handles subscription business, bureau integration, and credit control.</div>
+      </div>
+      <div class="vendor-card">
+        <div class="badge badge-green">Digital trading</div>
+        <div class="vendor-name" style="font-size:13px;">Whitespace</div>
+        <div style="font-size:11px; color: var(--color-text-secondary); margin-top:4px; line-height:1.5;">Data-first digital trading platform — brokers and underwriters negotiate, place, and bind across all classes and geographies. Verisk describes it as "the only truly data-first digital trading platform" in the global market.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-box" style="margin-top:12px;">
+    <strong style="color: var(--color-text-primary);">Strategic note:</strong> Verisk's suite is unique in that it can serve the entire value chain — carrier underwriting (Eclipse/Insurance Platform), pricing (Rulebook), exposure (Impact), reinsurance (Sequel Re), claims (Sequel Claims), broking (Eclipse Broking), and digital placement (Whitespace) — all from one vendor with native Lloyd's integration throughout. For a specialty carrier wanting to consolidate vendors, this is the most complete single-vendor option in the market.
+  </div>
+</div>
+
+<!-- OTHER LLOYD'S NATIVE -->
+<div id="lloyds" class="panel">
+  <div class="vendor-grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="vendor-card featured">
+      <div class="badge badge-blue">Lloyd's-native</div>
+      <div class="vendor-name">DXC Assure Commercial &amp; Specialty</div>
+      <div class="vendor-sub">~100 brokers &amp; carriers on the platform</div>
+      <div class="section-label">Known users</div>
+      <div class="clients">Major Lloyd's syndicates, Ohio Mutual, London market managing agents</div>
+      <div class="section-label">Strengths</div>
+      <div class="pros-cons">
+        <p class="pro">Deepest London market heritage — decades at the core of the market</p>
+        <p class="pro">ECF, ACORD messaging, CDR, and bureau accounting built in natively</p>
+        <p class="pro">Multi-market, multi-currency, multi-jurisdiction</p>
+        <p class="pro">AI-powered submission automation and data extraction</p>
+        <p class="pro">DXC Market Link connects to Lloyd's central systems</p>
+      </div>
+      <div class="section-label">Weaknesses</div>
+      <div class="pros-cons">
+        <p class="con">Legacy lineage — some technical debt in older modules</p>
+        <p class="con">Enterprise pricing; heavy professional services dependency</p>
+        <p class="con">Large vendor — responsiveness can be slow for smaller carriers</p>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:88%; background: #185FA5;"></div></div>
+      <div style="font-size:10px; color: var(--color-text-tertiary); margin-top:3px;">Lloyd's fit: 88%</div>
+    </div>
+
+    <div class="vendor-card">
+      <div class="badge badge-green">Modern cloud</div>
+      <div class="vendor-name">Buckhill C2MS®</div>
+      <div class="vendor-sub">Cloud-native PAS for carriers, MGAs &amp; London market ops</div>
+      <div class="section-label">Known users</div>
+      <div class="clients">Santam Syndicate 1918 (live Jan 2026, delivered in under 3 months)</div>
+      <div class="section-label">Strengths</div>
+      <div class="pros-cons">
+        <p class="pro">Proven Lloyd's deployment — fastest on-market time recorded (90 days)</p>
+        <p class="pro">Supports open market, consortia, line-slip, and delegated authority</p>
+        <p class="pro">Cloud-native; data-first architecture; sanctions screening built in</p>
+        <p class="pro">AI MRC ingestion; pre-integrated with specialist Lloyd's tech partners</p>
+      </div>
+      <div class="section-label">Weaknesses</div>
+      <div class="pros-cons">
+        <p class="con">Smaller vendor — fewer reference clients than Verisk or DXC</p>
+        <p class="con">Ecosystem model means more partner co-ordination overhead</p>
+        <p class="con">Less mature professional services bench vs. large vendors</p>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:80%; background: #0F6E56;"></div></div>
+      <div style="font-size:10px; color: var(--color-text-tertiary); margin-top:3px;">Lloyd's fit: 80%</div>
+    </div>
+  </div>
+</div>
+
+<!-- ENTERPRISE PAS -->
+<div id="enterprise" class="panel">
+  <div class="vendor-grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="vendor-card featured">
+      <div class="badge badge-blue">Market leader</div>
+      <div class="vendor-name">Guidewire PolicyCenter</div>
+      <div class="vendor-sub">Dedicated London Market platform; globally dominant in P&amp;C</div>
+      <div class="section-label">Known users</div>
+      <div class="clients">Beazley, AXA, CNA, numerous Lloyd's syndicates globally. 20%+ of global P&C premium passes through Guidewire systems.</div>
+      <div class="section-label">Strengths</div>
+      <div class="pros-cons">
+        <p class="pro">Dedicated Lloyd's London Market solution with ECF, CDR, ACORD support</p>
+        <p class="pro">Largest partner ecosystem; 20,000+ integrations on Guidewire Marketplace</p>
+        <p class="pro">Unified policy, billing, and claims on one platform</p>
+        <p class="pro">AWS-hosted cloud with strong SLAs and SOC 2 compliance</p>
+      </div>
+      <div class="section-label">Weaknesses</div>
+      <div class="pros-cons">
+        <p class="con">Implementation typically 12–24 months; significant cost</p>
+        <p class="con">Heavily partner-driven — consulting costs can dwarf licence fees</p>
+        <p class="con">Less agile for rapid product iteration than newer platforms</p>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:84%; background: #185FA5;"></div></div>
+      <div style="font-size:10px; color: var(--color-text-tertiary); margin-top:3px;">Lloyd's fit: 84%</div>
+    </div>
+
+    <div class="vendor-card">
+      <div class="badge badge-amber">Strong contender</div>
+      <div class="vendor-name">Insurity Platform</div>
+      <div class="vendor-sub">Commercial &amp; specialty lines focus; data-centric cloud PAS</div>
+      <div class="section-label">Known users</div>
+      <div class="clients">AmTrust, Canopius, Berkshire Hathaway Specialty, numerous US specialty and London market carriers</div>
+      <div class="section-label">Strengths</div>
+      <div class="pros-cons">
+        <p class="pro">Pre-built bureau content for commercial and specialty lines</p>
+        <p class="pro">Strong analytics and data intelligence layer; cloud-first SaaS</p>
+        <p class="pro">Good reputation for complex commercial line handling</p>
+      </div>
+      <div class="section-label">Weaknesses</div>
+      <div class="pros-cons">
+        <p class="con">Primarily US-market heritage — London market adaptations less mature</p>
+        <p class="con">ECF/ACORD integration requires bespoke work</p>
+        <p class="con">Smaller partner ecosystem than Guidewire</p>
+      </div>
+      <div class="score-bar"><div class="score-fill" style="width:62%; background: #BA7517;"></div></div>
+      <div style="font-size:10px; color: var(--color-text-tertiary); margin-top:3px;">Lloyd's fit: 62%</div>
+    </div>
+  </div>
+  <div class="note-box">
+    <strong style="color: var(--color-text-primary);">Duck Creek note:</strong> Strong for commercial lines modernisation with a low-code "Author" product builder, but limited Lloyd's-specific positioning. Best suited for a mixed Lloyd's and company market book where you want one platform across both.
+  </div>
+</div>
+
+<!-- MODERN / MGA -->
+<div id="modern" class="panel">
+  <div class="intro-box">Modern platforms trade Lloyd's market depth for speed, cost, and agility. Most require bespoke integration to connect to ECF, Lloyd's central accounting, and ACORD messaging. Best for new syndicate entrants, MGA operations, or carriers with a lighter London market touch.</div>
+  <div class="vendor-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+    <div class="vendor-card">
+      <div class="badge badge-green">API-first</div>
+      <div class="vendor-name">Socotra</div>
+      <div class="vendor-sub">InsurTech favourite; fastest time-to-market</div>
+      <div class="pros-cons" style="margin-top:8px;">
+        <p class="pro">True cloud-native SaaS; every feature via public API</p>
+        <p class="pro">MGAs live in &lt;3 months; low-code product config</p>
+        <p class="con">No Lloyd's-native connectors; ECF/ACORD integration DIY</p>
+        <p class="con">Less specialty insurance depth than Tier 1 vendors</p>
+      </div>
+      <div class="section-label">Best for</div>
+      <div style="font-size:11px; color: var(--color-text-secondary);">MGA ops, new Lloyd's entrants wanting a thin layer</div>
+    </div>
+    <div class="vendor-card">
+      <div class="badge badge-amber">Cloud-native</div>
+      <div class="vendor-name">BriteCore</div>
+      <div class="vendor-sub">Growing specialty coverage; strong mid-market</div>
+      <div class="pros-cons" style="margin-top:8px;">
+        <p class="pro">Integrated policy, billing, claims — reduces integration overhead</p>
+        <p class="pro">Cost-effective for mid-market; modern digital-first UX</p>
+        <p class="con">US-centric; limited London market positioning</p>
+        <p class="con">Less suited to open-market subscription business</p>
+      </div>
+      <div class="section-label">Best for</div>
+      <div style="font-size:11px; color: var(--color-text-secondary);">Small-to-mid carriers with mainly delegated authority</div>
+    </div>
+    <div class="vendor-card">
+      <div class="badge badge-blue">AI-native</div>
+      <div class="vendor-name">Majesco</div>
+      <div class="vendor-sub">AI-embedded core with GenAI Copilot</div>
+      <div class="pros-cons" style="margin-top:8px;">
+        <p class="pro">Embedded GenAI for document intelligence and underwriting assist</p>
+        <p class="pro">Strong P&amp;C + specialty line templates; cloud-native</p>
+        <p class="con">Mixed implementation track record</p>
+        <p class="con">Limited London market depth; ECF/ACORD requires bespoke work</p>
+      </div>
+      <div class="section-label">Best for</div>
+      <div style="font-size:11px; color: var(--color-text-secondary);">Carriers prioritising AI capabilities over Lloyd's depth</div>
+    </div>
+  </div>
+</div>
+
+<!-- BUILD YOUR OWN -->
+<div id="build" class="panel">
+  <div class="intro-box">Modern options do exist — this is not a gap market. However, a thin internal PAS can make sense for a specialty carrier wanting maximum control, minimal vendor lock-in, or needing to move faster than enterprise procurement allows. Treat Lloyd's integration as the hard part and scope accordingly.</div>
+
+  <div class="build-section">
+    <h3>When building makes sense</h3>
+    <div style="font-size: 12px; color: var(--color-text-secondary); line-height: 1.7;">A thin PAS is viable when: (1) scope is narrow — one or two lines of business; (2) your organisation has strong development capability; (3) you need to move faster than an 18-month enterprise procurement; (4) you want to own your data model fully. The Lloyd's messaging layer (ECF, ACORD eBOT/eCOT, CDR) is the hardest part — everything else is data modelling and workflow.</div>
+  </div>
+
+  <div class="build-section">
+    <h3>Recommended thin-PAS stack</h3>
+    <div class="stack-row"><div class="stack-label">Core framework</div><div class="stack-val">Python (FastAPI) or Node.js — fast REST API layer, strong insurance library ecosystem</div><div class="stack-badge"><span class="badge badge-green">Recommended</span></div></div>
+    <div class="stack-row"><div class="stack-label">Database</div><div class="stack-val">PostgreSQL; JSONB columns for flexible risk data models across lines</div><div class="stack-badge"><span class="badge badge-green">Recommended</span></div></div>
+    <div class="stack-row"><div class="stack-label">Workflow engine</div><div class="stack-val">Temporal.io or Prefect for long-running policy lifecycle workflows</div><div class="stack-badge"><span class="badge badge-blue">Consider</span></div></div>
+    <div class="stack-row"><div class="stack-label">Document store</div><div class="stack-val">Azure Blob / S3 for policy documents, slips, MRCs — with versioning enabled</div><div class="stack-badge"><span class="badge badge-green">Recommended</span></div></div>
+    <div class="stack-row"><div class="stack-label">Lloyd's messaging</div><div class="stack-val">Velonetic / DXC Market Link as a gateway for ECF, ACORD, and bureau settlement — do not build this yourself</div><div class="stack-badge"><span class="badge badge-red">Buy, don't build</span></div></div>
+    <div class="stack-row"><div class="stack-label">Data standards</div><div class="stack-val">ACORD data standards library; map your policy data model to CDR fields from day one</div><div class="stack-badge"><span class="badge badge-amber">Critical</span></div></div>
+    <div class="stack-row"><div class="stack-label">Frontend</div><div class="stack-val">React + TypeScript for underwriter workbench — policy entry, endorsement, renewal screens</div><div class="stack-badge"><span class="badge badge-blue">Consider</span></div></div>
+    <div class="stack-row"><div class="stack-label">Auth</div><div class="stack-val">Azure AD / Entra ID or Auth0; RBAC essential for Lloyd's regulatory audit trail</div><div class="stack-badge"><span class="badge badge-green">Recommended</span></div></div>
+  </div>
+
+  <div class="build-section">
+    <h3>Core modules to build</h3>
+    <div class="matrix-grid">
+      <div class="matrix-cell"><div class="matrix-cell-head">Policy lifecycle</div><div class="matrix-cell-val">Quote → Bind → Issue → Endorse → Renew → Cancel</div></div>
+      <div class="matrix-cell"><div class="matrix-cell-head">Risk data model</div><div class="matrix-cell-val">Flexible schema per line of business; ACORD CDR mapping</div></div>
+      <div class="matrix-cell"><div class="matrix-cell-head">Premium &amp; billing</div><div class="matrix-cell-val">Premium computation, pro-rata, installments, settlement ledger</div></div>
+      <div class="matrix-cell"><div class="matrix-cell-head">Document mgmt</div><div class="matrix-cell-val">MRC / slip generation, policy wording attachment, version control</div></div>
+      <div class="matrix-cell"><div class="matrix-cell-head">Coverholder / DA</div><div class="matrix-cell-val">Bordereaux ingestion, delegated authority limits, binding authority tracking</div></div>
+      <div class="matrix-cell"><div class="matrix-cell-head">Regulatory reporting</div><div class="matrix-cell-val">Lloyd's RDS, Solvency II data, FCA reporting hooks</div></div>
+    </div>
+  </div>
+
+  <div class="build-section">
+    <h3>Estimated build effort (thin scope)</h3>
+    <div style="font-size: 12px; color: var(--color-text-secondary); line-height: 1.8; padding: 10px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary);">
+      <strong style="color: var(--color-text-primary);">MVP (1-2 LoB, no DA):</strong> 4–6 months, team of 3–4 engineers<br>
+      <strong style="color: var(--color-text-primary);">Full thin PAS (3-5 LoB, DA, reporting):</strong> 12–18 months, team of 5–8<br>
+      <strong style="color: var(--color-text-primary);">Key risk:</strong> Lloyd's messaging and regulatory reporting complexity is systematically underestimated. Budget 30–40% of effort here.<br>
+      <strong style="color: var(--color-text-primary);">Alternative:</strong> Use Socotra or Buckhill C2MS as your core, and own only the UX and business logic layer above it.
+    </div>
+  </div>
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
